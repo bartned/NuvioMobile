@@ -1057,6 +1057,7 @@ fun HomeScreen(
                                 items = homeHeroState.items,
                                 viewportHeight = maxHeight,
                                 onItemClick = onPosterClick,
+                                onItemMoreClick = onPosterLongClick,
                             )
 
                             homeUiState.heroItems.isNotEmpty() -> HomeHeroSection(
