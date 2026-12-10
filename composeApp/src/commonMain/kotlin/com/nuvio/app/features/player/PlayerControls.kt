@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.unit.LayoutDirection
 import com.nuvio.app.core.ui.AppIconResource
+import com.nuvio.app.isIos
 import com.nuvio.app.core.ui.NuvioBackButton
 import com.nuvio.app.core.ui.themePalette
 import com.nuvio.app.core.ui.accentBrush
@@ -176,6 +177,49 @@ internal fun PlayerControlsShell(
             dimmed = !showPlaybackControls,
             onWake = onWake,
             horizontalSafePadding = horizontalSafePadding,
+            modifier = modifier,
+        )
+        return
+    }
+    if (isIos && !useLegacyLayout) {
+        AppleTvPlayerControls(
+            title = title,
+            seasonNumber = seasonNumber,
+            episodeNumber = episodeNumber,
+            episodeTitle = episodeTitle,
+            playbackSnapshot = playbackSnapshot,
+            displayedPositionMs = displayedPositionMs,
+            isLocked = isLocked,
+            hideDetails = hideDetails,
+            showPlaybackControls = showPlaybackControls,
+            parentalWarnings = parentalWarnings,
+            showParentalGuide = showParentalGuide,
+            onParentalGuideAnimationComplete = onParentalGuideAnimationComplete,
+            chapters = chapters,
+            horizontalSafePadding = horizontalSafePadding,
+            onInteraction = onInteraction,
+            onBack = onBack,
+            onLockToggle = onLockToggle,
+            onPartyClick = onPartyClick,
+            partyActive = partyActive,
+            onSwitchEngineClick = onSwitchEngineClick,
+            onTogglePlayback = onTogglePlayback,
+            onSeekBack = onSeekBack,
+            onSeekForward = onSeekForward,
+            onScrubChange = onScrubChange,
+            onScrubFinished = onScrubFinished,
+            onResizeModeClick = onResizeModeClick,
+            onSpeedClick = onSpeedClick,
+            onSubtitleClick = onSubtitleClick,
+            onAudioClick = onAudioClick,
+            onStreamInfoClick = onStreamInfoClick,
+            onSourcesClick = onSourcesClick,
+            onEpisodesClick = onEpisodesClick,
+            onChaptersClick = onChaptersClick,
+            onNextEpisodeClick = onNextEpisodeClick,
+            onVideoSettingsClick = onVideoSettingsClick,
+            onOpenInExternalPlayer = onOpenInExternalPlayer,
+            onSubmitIntroClick = onSubmitIntroClick,
             modifier = modifier,
         )
         return
