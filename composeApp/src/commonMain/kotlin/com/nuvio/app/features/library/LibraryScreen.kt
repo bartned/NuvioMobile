@@ -27,6 +27,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.InsertDriveFile
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.CalendarMonth
+import com.nuvio.app.core.ui.AppleTvInfoPosterCard
+import com.nuvio.app.isIos
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.PlayArrow
@@ -384,7 +386,7 @@ fun LibraryScreen(
                                         }
                                     }
                                 }
-                                if (onCalendarClick != null) {
+                                if (onCalendarClick != null && !isIos) {
                                     IconButton(onClick = onCalendarClick) {
                                         Icon(
                                             imageVector = Icons.Rounded.CalendarMonth,
@@ -393,21 +395,42 @@ fun LibraryScreen(
                                         )
                                     }
                                 }
-                                if (onDownloadsClick != null) {
+                                if (onDownloadsClick != null && !isIos) {
                                     LibraryDownloadsButton(onClick = onDownloadsClick)
                                 }
                             },
                         )
-                        LibrarySourceSwitch(
-                            selectedMode = sourceMode,
-                            showServers = hasServers,
-                            onModeSelected = { mode ->
-                                sourceModeName = mode.name
-                            },
-                            modifier = Modifier.padding(horizontal = 16.dp),
-                        )
+                        if (isIos) {
+                            AppleTvLibrarySourceControl(
+                                selectedMode = sourceMode,
+                                showServers = hasServers,
+                                onModeSelected = { mode -> sourceModeName = mode.name },
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+                        } else {
+                            LibrarySourceSwitch(
+                                selectedMode = sourceMode,
+                                showServers = hasServers,
+                                onModeSelected = { mode ->
+                                    sourceModeName = mode.name
+                                },
+                                modifier = Modifier.padding(horizontal = 16.dp),
+                            )
+                        }
                         Spacer(modifier = Modifier.height(6.dp))
                     }
+                }
+            }
+
+            if (isIos && sourceMode == LibraryViewMode.Saved &&
+                (onDownloadsClick != null || onCalendarClick != null)
+            ) {
+                item(key = "appletv-library-rows") {
+                    AppleTvLibraryRows(
+                        onDownloadsClick = onDownloadsClick,
+                        onCalendarClick = onCalendarClick,
+                        modifier = Modifier.padding(horizontal = 16.dp).padding(bottom = 16.dp),
+                    )
                 }
             }
 
@@ -1294,21 +1317,35 @@ private fun LazyListScope.librarySections(
                 disintegrating = entry.exiting,
                 onDisintegrated = { onDisintegrated(entry.globalKey) },
             ) {
-                HomePosterCard(
+                val isWatched = WatchingState.isPosterWatched(
+                    watchedKeys = watchedKeys,
                     item = posterItem,
-                    isWatched = WatchingState.isPosterWatched(
-                        watchedKeys = watchedKeys,
-                        item = posterItem,
-                        fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
-                    ),
-                    isInLibrary = false,
-                    onClick = if (entry.exiting) null else onPosterClick?.let { { it(item) } },
-                    onLongClick = if (entry.exiting || entrySource == null) {
-                        null
-                    } else {
-                        onPosterLongClick?.let { { it(item, entrySource) } }
-                    },
+                    fullyWatchedSeriesKeys = fullyWatchedSeriesKeys,
                 )
+                val onClick = if (entry.exiting) null else onPosterClick?.let { { it(item) } }
+                val onLongClick = if (entry.exiting || entrySource == null) {
+                    null
+                } else {
+                    onPosterLongClick?.let { { it(item, entrySource) } }
+                }
+                if (isIos) {
+                    AppleTvInfoPosterCard(
+                        title = posterItem.name,
+                        imageUrl = posterItem.poster,
+                        caption = posterItem.releaseInfo,
+                        isWatched = isWatched,
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                    )
+                } else {
+                    HomePosterCard(
+                        item = posterItem,
+                        isWatched = isWatched,
+                        isInLibrary = false,
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                    )
+                }
             }
         }
     }
@@ -1404,4 +1441,25 @@ private class LibraryDisintegrationHolder {
 
         return result
     }
+}
+
+/** iOS only: the Saved / Cloud / Servers switch as a segmented control. */
+@Composable
+private fun AppleTvLibrarySourceControl(
+    selectedMode: LibraryViewMode,
+    showServers: Boolean,
+    onModeSelected: (LibraryViewMode) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val modes = buildList {
+        add(LibraryViewMode.Saved to stringResource(Res.string.library_source_saved))
+        add(LibraryViewMode.Cloud to stringResource(Res.string.library_source_cloud))
+        if (showServers) add(LibraryViewMode.Servers to stringResource(Res.string.library_source_servers))
+    }
+    com.nuvio.app.core.ui.AppleTvSegmentedControl(
+        options = modes.map { it.second },
+        selectedIndex = modes.indexOfFirst { it.first == selectedMode }.coerceAtLeast(0),
+        onSelect = { index -> onModeSelected(modes[index].first) },
+        modifier = modifier,
+    )
 }
