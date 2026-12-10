@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.nuvio.app.core.network.NetworkCondition
+import com.nuvio.app.isIos
 import com.nuvio.app.core.ui.NuvioDropdownChip
 import com.nuvio.app.core.ui.NuvioDropdownOption
 import com.nuvio.app.core.ui.NuvioNetworkOfflineCard
@@ -54,6 +55,15 @@ internal fun LazyListScope.discoverContent(
             onCatalogSelected = onCatalogSelected,
             onGenreSelected = onGenreSelected,
         )
+    }
+    if (isIos && state.selectedGenre == null && state.genreOptions.isNotEmpty()) {
+        item(key = "appletv-genre-tiles") {
+            AppleTvGenreTiles(
+                genres = state.genreOptions,
+                onGenreSelected = onGenreSelected,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+        }
     }
     state.selectedCatalog?.let { selectedCatalog ->
         item {
