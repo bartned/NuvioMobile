@@ -1,5 +1,7 @@
 package com.nuvio.app.core.ui
 
+import androidx.compose.foundation.shape.CircleShape
+import com.nuvio.app.isIos
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.MutableTransitionState
@@ -351,6 +353,7 @@ fun NuvioInputField(
     shape: Shape = MaterialTheme.nuvio.shapes.compactCard,
     textStyle: TextStyle = MaterialTheme.typography.bodyLarge,
     trailingContent: (@Composable (() -> Unit))? = null,
+    leadingIcon: ImageVector? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     OutlinedTextField(
@@ -358,7 +361,8 @@ fun NuvioInputField(
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         singleLine = true,
-        shape = shape,
+        // iOS: borderless capsule field in the system fill color, like UISearchBar.
+        shape = if (isIos) CircleShape else shape,
         placeholder = {
             Text(
                 text = placeholder,
@@ -367,12 +371,23 @@ fun NuvioInputField(
             )
         },
         textStyle = textStyle.copy(color = tokens.colors.textPrimary),
+        leadingIcon = if (isIos && leadingIcon != null) {
+            {
+                Icon(
+                    imageVector = leadingIcon,
+                    contentDescription = null,
+                    tint = AppleTvStyle.secondaryLabel,
+                )
+            }
+        } else {
+            null
+        },
         trailingIcon = trailingContent,
         colors = OutlinedTextFieldDefaults.colors(
-            focusedBorderColor = tokens.colors.borderFocus,
-            unfocusedBorderColor = tokens.colors.borderDefault,
-            focusedContainerColor = tokens.colors.surfaceCard,
-            unfocusedContainerColor = tokens.colors.surfaceCard,
+            focusedBorderColor = if (isIos) Color.Transparent else tokens.colors.borderFocus,
+            unfocusedBorderColor = if (isIos) Color.Transparent else tokens.colors.borderDefault,
+            focusedContainerColor = if (isIos) AppleTvStyle.secondaryBackground else tokens.colors.surfaceCard,
+            unfocusedContainerColor = if (isIos) AppleTvStyle.secondaryBackground else tokens.colors.surfaceCard,
             cursorColor = tokens.colors.accent,
         ),
     )
