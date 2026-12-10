@@ -23,6 +23,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material3.Icon
+import com.nuvio.app.isIos
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -278,6 +279,10 @@ private fun NuvioShelfSectionHeader(
     onViewAllClick: (() -> Unit)? = null,
     viewAllPillSize: NuvioViewAllPillSize = NuvioViewAllPillSize.Default,
 ) {
+    if (isIos) {
+        AppleTvShelfHeader(title = title, modifier = modifier, onViewAllClick = onViewAllClick)
+        return
+    }
     val tokens = MaterialTheme.nuvio
     Column(
         modifier = modifier.fillMaxWidth(),

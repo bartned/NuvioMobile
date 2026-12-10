@@ -57,7 +57,9 @@ import com.nuvio.app.features.home.components.HomeCatalogRowSection
 import com.nuvio.app.features.home.components.HomeContinueWatchingSection
 import com.nuvio.app.features.home.components.HomeEmptyStateCard
 import com.nuvio.app.features.home.components.HomeHeroReservedSpace
+import com.nuvio.app.features.home.components.AppleTvHomeHero
 import com.nuvio.app.features.home.components.HomeHeroSection
+import com.nuvio.app.isIos
 import com.nuvio.app.features.home.components.HomeSkeletonHero
 import com.nuvio.app.features.home.components.HomeSkeletonRow
 import com.nuvio.app.features.home.components.HomeContinueWatchingSectionBottomPadding
@@ -1049,6 +1051,12 @@ fun HomeScreen(
                                 modifier = Modifier,
                                 viewportHeight = maxHeight,
                                 mobileBelowSectionHeightHint = mobileHeroBelowSectionHeightHint,
+                            )
+
+                            homeUiState.heroItems.isNotEmpty() && isIos -> AppleTvHomeHero(
+                                items = homeHeroState.items,
+                                viewportHeight = maxHeight,
+                                onItemClick = onPosterClick,
                             )
 
                             homeUiState.heroItems.isNotEmpty() -> HomeHeroSection(
