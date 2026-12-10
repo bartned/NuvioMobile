@@ -66,6 +66,7 @@ import com.nuvio.app.features.cloud.cloudLibraryDisplayArtworkUrl
 import com.nuvio.app.features.tracking.WatchProgressSource
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 import com.nuvio.app.features.watchprogress.ContinueWatchingSectionStyle
+import com.nuvio.app.isIos
 import com.nuvio.app.features.watchprogress.WatchProgressCompletionPercentThreshold
 import com.nuvio.app.features.watchprogress.continueWatchingItemKey
 import com.nuvio.app.features.watchprogress.CurrentDateProvider
@@ -366,7 +367,15 @@ private fun HomeContinueWatchingSectionContent(
                 disintegrating = entry.exiting,
                 onDisintegrated = { disintegration.onDisintegrated(entry.key) },
             ) {
-                when (style) {
+                if (isIos) {
+                    AppleTvContinueWatchingEntry(
+                        item = item,
+                        useEpisodeThumbnails = useEpisodeThumbnails,
+                        blurNextUp = blurNextUp,
+                        onClick = onClick,
+                        onLongClick = onLongClick,
+                    )
+                } else when (style) {
                     ContinueWatchingSectionStyle.Card -> ContinueWatchingCard(
                         item = item,
                         useEpisodeThumbnails = useEpisodeThumbnails,
@@ -1333,4 +1342,51 @@ internal fun rememberContinueWatchingLayout(
             posterBadgeTextSize = 10.sp,
         )
     }
+}
+
+/** iOS only: resolves artwork and texts, then draws the Apple TV style card. */
+@Composable
+private fun AppleTvContinueWatchingEntry(
+    item: ContinueWatchingItem,
+    useEpisodeThumbnails: Boolean,
+    blurNextUp: Boolean,
+    onClick: (() -> Unit)?,
+    onLongClick: (() -> Unit)?,
+) {
+    val todayIsoDate = CurrentDateProvider.todayIsoDate()
+    val airDateText = if (item.isPremiere) {
+        computePremiereBadgeText(item.released, todayIsoDate)
+    } else if (item.progressFraction <= 0f && item.seasonNumber != null && item.episodeNumber != null) {
+        computeAirDateBadgeText(item.released, todayIsoDate)
+    } else {
+        null
+    }
+    val imageUrl = item.continueWatchingCardArtworkUrl(
+        useEpisodeThumbnails = useEpisodeThumbnails,
+        preferBackdropForNextUp = item.isNextUp && airDateText != null && !item.isReleaseAlert,
+    )
+    val blurArtwork = item.shouldBlurContinueWatchingArtwork(
+        blurUnwatchedEpisodes = blurNextUp,
+        useEpisodeThumbnails = useEpisodeThumbnails,
+        artworkUrl = imageUrl,
+    )
+    val episodeCode = if (item.seasonNumber != null && item.episodeNumber != null) {
+        stringResource(Res.string.streams_episode_badge, item.seasonNumber, item.episodeNumber)
+    } else {
+        null
+    }
+    val statusText = continueWatchingCardBadgeText(item = item, airDateText = airDateText)
+    val isReleaseBadge = item.progressFraction <= 0f && (item.isPremiere || item.isReleaseAlert)
+    AppleTvContinueWatchingCard(
+        title = item.title,
+        artworkModel = continuewatchingImageModel(imageUrl, item.fallbackUrlForArtwork(imageUrl)),
+        logoUrl = item.logo,
+        blurArtwork = blurArtwork,
+        progressFraction = item.progressFraction,
+        detailText = listOfNotNull(episodeCode, statusText.takeUnless { isReleaseBadge })
+            .joinToString(" · "),
+        badgeText = statusText.takeIf { isReleaseBadge },
+        onClick = onClick,
+        onLongClick = onLongClick,
+    )
 }
