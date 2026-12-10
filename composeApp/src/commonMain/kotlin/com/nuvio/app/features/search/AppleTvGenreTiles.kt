@@ -44,7 +44,10 @@ internal fun AppleTvGenreTiles(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         genres.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
                 row.forEach { genre ->
                     GenreTile(
                         genre = genre,
