@@ -46,7 +46,7 @@ internal object AppleTvStyle {
     val caption2 = style(11, 13, FontWeight.Normal, 0.06.sp)
 
     /** Hero titles when no logo artwork is available. */
-    val heroTitle = style(40, 44, FontWeight.Heavy, 0.37.sp)
+    val heroTitle = style(40, 44, FontWeight.ExtraBold, 0.37.sp)
 
     /**
      * Maps the Nuvio type scale onto HIG styles. Body sizes stay one step
